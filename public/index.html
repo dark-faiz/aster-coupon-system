@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Aster Labs – Coupon Generator</title>
+	<link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+	<header>
+		<h1>Aster Labs &amp; NextCare Polyclinic</h1>
+		<nav>
+			<a href="/" class="active">Generator</a>
+			<a href="/validator.html">Validator</a>
+			<a href="/admin.html">Admin</a>
+		</nav>
+	</header>
+
+	<main>
+		<section class="card">
+			<h2>Generate Consultation Discount Coupon</h2>
+			<form id="couponForm">
+				<div class="form-group">
+					<label for="customerName">Customer Name</label>
+					<input type="text" id="customerName" required placeholder="e.g. Rahul Menon" />
+				</div>
+
+				<div class="form-group">
+					<label for="mobileNumber">Mobile Number</label>
+					<input type="tel" id="mobileNumber" required placeholder="e.g. 9876543210" />
+				</div>
+
+				<div class="form-group">
+					<label for="transactionAmount">Aster Labs Transaction Amount (₹)</label>
+					<input type="number" id="transactionAmount" required min="1000" step="1" placeholder="Minimum ₹1000" />
+				</div>
+
+				<button type="submit" id="generateBtn">Generate Coupon</button>
+			</form>
+
+			<div id="statusMessage" class="message hidden"></div>
+		</section>
+
+		<section id="previewSection" class="card hidden">
+			<h2>Generated Coupon</h2>
+			<canvas id="couponCanvas" width="900" height="500"></canvas>
+			<button type="button" id="downloadBtn" class="btn-success">Download Coupon Image (PNG)</button>
+		</section>
+	</main>
+
+	<!-- Lightweight QR code library -->
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+	<script src="/js/generator.js"></script>
+</body>
+</html>

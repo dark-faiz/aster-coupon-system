@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Aster Labs – Coupon Validator</title>
+	<link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+	<header>
+		<h1>Aster Labs &amp; NextCare Polyclinic</h1>
+		<nav>
+			<a href="/">Generator</a>
+			<a href="/validator.html" class="active">Validator</a>
+			<a href="/admin.html">Admin</a>
+		</nav>
+	</header>
+
+	<main>
+		<section class="card">
+			<h2>Scan Coupon QR Code</h2>
+			<div id="qrReader" style="width: 100%; max-width: 500px; margin: 0 auto;"></div>
+			<div id="validatorMessage" class="message hidden"></div>
+		</section>
+
+		<section id="resultCard" class="card hidden">
+			<h2>Coupon Details</h2>
+			<p><strong>Status:</strong> <span id="resStatus"></span></p>
+			<p><strong>Serial Number:</strong> <span id="resSerial"></span></p>
+			<p><strong>Customer Name:</strong> <span id="resName"></span></p>
+			<p><strong>Mobile Number:</strong> <span id="resMobile"></span></p>
+			<p><strong>Consultation Fee:</strong> ₹200 &rarr; Discount ₹100 &rarr; <strong>Payable ₹100</strong></p>
+			<p id="redeemedTimeRow" class="hidden"><strong>Redeemed At:</strong> <span id="resRedeemedAt"></span></p>
+
+			<div style="margin-top: 1.25rem; display: flex; gap: 0.75rem;">
+				<button type="button" id="redeemBtn" class="btn-success hidden">Confirm &amp; Redeem Coupon</button>
+				<button type="button" id="scanAgainBtn">Scan Another</button>
+			</div>
+		</section>
+	</main>
+
+	<!-- QR scanner library (supports both camera and image file upload) -->
+	<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+	<script src="/js/validator.js"></script>
+</body>
+</html>
