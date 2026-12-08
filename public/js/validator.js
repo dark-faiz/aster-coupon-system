@@ -11,10 +11,23 @@ const scanAgainBtn = document.getElementById("scanAgainBtn");
 
 let currentToken = "";
 let isValidating = false;
+let isHandlingScan = false;
+
+// Initialize QR scanner (camera + image upload)
+const scanner = new Html5QrcodeScanner(
+	"qrReader",
+	{ fps: 10, qrbox: { width: 250, height: 250 } },
+	false
+);
 
 function showMessage(text, type) {
 	validatorMessage.textContent = text;
 	validatorMessage.className = `message ${type}`;
+}
+
+function resetScannerUI() {
+	isHandlingScan = false;
+	scanner.render(onScanSuccess, onScanFailure);
 }
 
 async function validateToken(token) {
@@ -30,6 +43,7 @@ async function validateToken(token) {
 		if (!response.ok && data.status === "INVALID") {
 			resultCard.classList.add("hidden");
 			showMessage("Invalid coupon QR code. No matching record found.", "error");
+			resetScannerUI();
 			return;
 		}
 
@@ -56,9 +70,28 @@ async function validateToken(token) {
 		resultCard.classList.remove("hidden");
 	} catch (error) {
 		showMessage("Network error while validating coupon.", "error");
+		resetScannerUI();
 	} finally {
 		isValidating = false;
 	}
+}
+
+async function onScanSuccess(decodedText) {
+	if (isHandlingScan) return;
+	isHandlingScan = true;
+
+	// Immediately stop and turn off the camera once a QR code is detected
+	try {
+		await scanner.clear();
+	} catch (error) {
+		// Ignore if already cleared or scanned via image file
+	}
+
+	await validateToken(decodedText);
+}
+
+function onScanFailure() {
+	// Ignore routine per-frame scan misses
 }
 
 redeemBtn.addEventListener("click", async () => {
@@ -96,20 +129,7 @@ scanAgainBtn.addEventListener("click", () => {
 	currentToken = "";
 	resultCard.classList.add("hidden");
 	validatorMessage.className = "message hidden";
+	resetScannerUI();
 });
 
-// Initialize QR scanner (camera + image upload)
-const scanner = new Html5QrcodeScanner(
-	"qrReader",
-	{ fps: 10, qrbox: { width: 250, height: 250 } },
-	false
-);
-
-scanner.render(
-	(decodedText) => {
-		validateToken(decodedText);
-	},
-	() => {
-		// Ignore routine per-frame scan misses
-	}
-);
+scanner.render(onScanSuccess, onScanFailure);

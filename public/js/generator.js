@@ -88,12 +88,9 @@ form.addEventListener("submit", async (event) => {
 
 	const customer_name = document.getElementById("customerName").value.trim();
 	const mobile_number = document.getElementById("mobileNumber").value.trim();
-	const transaction_amount = Number(document.getElementById("transactionAmount").value);
-
-	if (transaction_amount < 1000) {
-		showMessage("Transaction amount must be at least ₹1,000 to qualify.", "error");
-		return;
-	}
+	const amountInput = document.getElementById("transactionAmount");
+	const rawAmount = amountInput ? amountInput.value.trim() : "";
+	const transaction_amount = rawAmount !== "" ? Number(rawAmount) : 0;
 
 	generateBtn.disabled = true;
 	generateBtn.textContent = "Generating...";

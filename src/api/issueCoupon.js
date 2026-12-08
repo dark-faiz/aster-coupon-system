@@ -9,20 +9,21 @@ export async function handleIssueCoupon(request, env) {
 	const customerName = String(body.customer_name || "").trim();
 	// Normalize mobile number by removing spaces and hyphens
 	const mobileNumber = String(body.mobile_number || "").trim().replace(/[\s-]/g, "");
-	const transactionAmount = Number(body.transaction_amount);
+	const rawAmount = body.transaction_amount;
+	const transactionAmount =
+		rawAmount !== undefined && rawAmount !== null && String(rawAmount).trim() !== ""
+			? Number(rawAmount)
+			: 0;
 
-	// 1. Validate inputs
+	// 1. Validate inputs (no minimum transaction amount required)
 	if (!customerName) {
 		return Response.json({ error: "Customer name is required" }, { status: 400 });
 	}
 	if (!mobileNumber || !/^\+?\d{10,15}$/.test(mobileNumber)) {
 		return Response.json({ error: "Enter a valid mobile number (10 to 15 digits)" }, { status: 400 });
 	}
-	if (Number.isNaN(transactionAmount) || transactionAmount < 1000) {
-		return Response.json(
-			{ error: "Transaction amount must be at least ₹1,000 to qualify" },
-			{ status: 400 }
-		);
+	if (Number.isNaN(transactionAmount) || transactionAmount < 0) {
+		return Response.json({ error: "Enter a valid transaction amount" }, { status: 400 });
 	}
 
 	try {
