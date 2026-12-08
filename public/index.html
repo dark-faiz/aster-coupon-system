@@ -35,7 +35,10 @@
 					<input type="number" id="transactionAmount" required min="1000" step="1" placeholder="Minimum ₹1000" />
 				</div>
 
-				<button type="submit" id="generateBtn">Generate Coupon</button>
+				<div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+					<button type="submit" id="generateBtn">Generate Coupon</button>
+					<button type="button" id="previewSampleBtn" style="background: #475569;">Preview Sample Design</button>
+				</div>
 			</form>
 
 			<div id="statusMessage" class="message hidden"></div>
@@ -43,12 +46,11 @@
 
 		<section id="previewSection" class="card hidden">
 			<h2>Generated Coupon</h2>
-			<canvas id="couponCanvas" width="900" height="500"></canvas>
+			<canvas id="couponCanvas" width="960" height="540" style="max-width: 100%;"></canvas>
 			<button type="button" id="downloadBtn" class="btn-success">Download Coupon Image (PNG)</button>
 		</section>
 	</main>
 
-	<!-- Lightweight QR code library -->
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
 	<script src="/js/generator.js"></script>
 </body>
