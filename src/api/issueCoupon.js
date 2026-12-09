@@ -89,6 +89,10 @@ export async function handleIssueCoupon(request, env) {
 			{ status: 201 }
 		);
 	} catch (error) {
-		return Response.json({ error: "Failed to issue coupon" }, { status: 500 });
+		console.error("Issue coupon error:", error);
+		return Response.json(
+			{ error: `Failed to issue coupon: ${error.message}` },
+			{ status: 500 }
+		);
 	}
 }

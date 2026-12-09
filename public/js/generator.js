@@ -1,40 +1,149 @@
-form.addEventListener("submit", async (event) => {
-	event.preventDefault();
-	statusMessage.className = "message hidden";
+const form = document.getElementById("couponForm");
+const generateBtn = document.getElementById("generateBtn");
+const previewSampleBtn = document.getElementById("previewSampleBtn");
+const statusMessage = document.getElementById("statusMessage");
+const previewSection = document.getElementById("previewSection");
+const canvas = document.getElementById("couponCanvas");
+const downloadBtn = document.getElementById("downloadBtn");
 
-	const customer_name = document.getElementById("customerName").value.trim();
-	const mobile_number = document.getElementById("mobileNumber").value.trim();
-	const amountInput = document.getElementById("transactionAmount");
-	const rawAmount = amountInput ? amountInput.value.trim() : "";
-	const transaction_amount = rawAmount !== "" ? Number(rawAmount) : 0;
+let lastSerial = "";
 
-	generateBtn.disabled = true;
-	generateBtn.textContent = "Generating...";
+function showMessage(text, type) {
+	if (!statusMessage) return;
+	statusMessage.textContent = text;
+	statusMessage.className = `message ${type}`;
+}
 
-	try {
-		const response = await fetch("/api/coupons/issue", {
-			method: "POST",
-			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify({ customer_name, mobile_number, transaction_amount }),
-		});
+function loadImage(src) {
+	return new Promise((resolve, reject) => {
+		const img = new Image();
+		img.onload = () => resolve(img);
+		img.onerror = () => reject(new Error(`Could not load ${src}`));
+		img.src = src;
+	});
+}
 
-		const data = await response.json();
+async function drawCoupon(coupon) {
+	const template = await loadImage("/images/coupon-template.png");
 
-		if (!response.ok) {
-			showMessage(data.error || "Could not generate coupon.", "error");
-			return;
+	canvas.width = template.naturalWidth || 2720;
+	canvas.height = template.naturalHeight || 1530;
+
+	const ctx = canvas.getContext("2d");
+	const w = canvas.width;
+	const h = canvas.height;
+
+	// 1. Draw the template background
+	ctx.drawImage(template, 0, 0, w, h);
+
+	// 2. Stamp Serial Number, Patient Name, and Mobile Number
+	ctx.textBaseline = "middle";
+	ctx.textAlign = "left";
+
+	const textX = Math.round(w * 0.228);
+	const maxTextWidth = Math.round(w * 0.385);
+
+	ctx.fillStyle = "#0284c7";
+	ctx.font = `bold ${Math.round(h * 0.035)}px Consolas, "Courier New", monospace`;
+	ctx.fillText(coupon.serial_number, textX, Math.round(h * 0.669), maxTextWidth);
+
+	ctx.fillStyle = "#0f172a";
+	ctx.font = `bold ${Math.round(h * 0.034)}px "Segoe UI", sans-serif`;
+	ctx.fillText(String(coupon.customer_name), textX, Math.round(h * 0.751), maxTextWidth);
+
+	ctx.fillStyle = "#0f172a";
+	ctx.font = `bold ${Math.round(h * 0.034)}px "Segoe UI", sans-serif`;
+	ctx.fillText(String(coupon.mobile_number), textX, Math.round(h * 0.833), maxTextWidth);
+
+	// 3. Generate and center the QR code inside the right verification square
+	const qrSize = Math.round(h * 0.295);
+	const qr = new QRious({
+		value: coupon.qr_token,
+		size: qrSize,
+		foreground: "#0f172a",
+		background: "#ffffff",
+	});
+
+	const qrImg = await loadImage(qr.toDataURL());
+	const qrCenterX = Math.round(w * 0.821);
+	const qrCenterY = Math.round(h * 0.536);
+
+	ctx.drawImage(
+		qrImg,
+		qrCenterX - Math.round(qrSize / 2),
+		qrCenterY - Math.round(qrSize / 2),
+		qrSize,
+		qrSize
+	);
+}
+
+if (form) {
+	form.addEventListener("submit", async (event) => {
+		event.preventDefault();
+		if (statusMessage) statusMessage.className = "message hidden";
+
+		const customer_name = document.getElementById("customerName").value.trim();
+		const mobile_number = document.getElementById("mobileNumber").value.trim();
+		const amountInput = document.getElementById("transactionAmount");
+		const rawAmount = amountInput ? amountInput.value.trim() : "";
+		const transaction_amount = rawAmount !== "" ? Number(rawAmount) : 0;
+
+		generateBtn.disabled = true;
+		generateBtn.textContent = "Generating...";
+
+		try {
+			const response = await fetch("/api/coupons/issue", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ customer_name, mobile_number, transaction_amount }),
+			});
+
+			const data = await response.json();
+
+			if (!response.ok) {
+				showMessage(data.error || "Could not generate coupon.", "error");
+				return;
+			}
+
+			lastSerial = data.serial_number;
+			await drawCoupon(data);
+			previewSection.classList.remove("hidden");
+			showMessage(`Coupon ${data.serial_number} generated successfully.`, "success");
+			form.reset();
+		} catch (error) {
+			console.error(error);
+			showMessage(`Error: ${error.message}`, "error");
+		} finally {
+			generateBtn.disabled = false;
+			generateBtn.textContent = "Generate Coupon";
 		}
+	});
+}
 
-		lastSerial = data.serial_number;
-		await drawCoupon(data);
-		previewSection.classList.remove("hidden");
-		showMessage(`Coupon ${data.serial_number} generated successfully.`, "success");
-		form.reset();
-	} catch (error) {
-		console.error(error);
-		showMessage(`Error: ${error.message}`, "error");
-	} finally {
-		generateBtn.disabled = false;
-		generateBtn.textContent = "Generate Coupon";
-	}
-});
+if (previewSampleBtn) {
+	previewSampleBtn.addEventListener("click", async () => {
+		if (statusMessage) statusMessage.className = "message hidden";
+		lastSerial = "SAMPLE-PREVIEW";
+		try {
+			await drawCoupon({
+				serial_number: "AST-SAMPLE-2026-DEMO",
+				customer_name: "Rahul Menon",
+				mobile_number: "9876543210",
+				qr_token: "00000000-0000-0000-0000-000000000000",
+			});
+			previewSection.classList.remove("hidden");
+		} catch (error) {
+			console.error(error);
+			showMessage(`Error: ${error.message}`, "error");
+		}
+	});
+}
+
+if (downloadBtn) {
+	downloadBtn.addEventListener("click", () => {
+		const link = document.createElement("a");
+		link.download = `${lastSerial || "nextcare-coupon"}.png`;
+		link.href = canvas.toDataURL("image/png");
+		link.click();
+	});
+}
